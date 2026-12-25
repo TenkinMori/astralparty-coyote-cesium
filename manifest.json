@@ -1,0 +1,21 @@
+{
+ "name":"吉星派对/成人用品",
+ "author":"TenkinMori",
+ "version":"0.5.1",
+ "description":"由 CesiumLoader 采集《吉星派对》本人对局事件，经本机网关发送给 GameHub。默认关闭，仅限成年人。",
+ "yokonex":{
+  "source":"astralparty",
+  "displayName":"吉星派对",
+  "adapter":"CesiumLoader C# Mod，仅读取本人对局属性变化",
+  "tutorial":"USAGE.md",
+  "events":[
+   {"name":"掉血","eventKey":"astralparty.player_hurt","commandId":"player-hurt"},
+   {"name":"倒地","eventKey":"astralparty.player_death","commandId":"player-death"},
+   {"name":"复活","eventKey":"astralparty.player_revive","commandId":"player-revive"},
+   {"name":"升星","eventKey":"astralparty.star_up","commandId":"star-up"},
+   {"name":"星币减少","eventKey":"astralparty.gold_loss","commandId":"gold-loss"},
+   {"name":"回血","eventKey":"astralparty.player_heal","commandId":"player-heal"},
+   {"name":"获得星币","eventKey":"astralparty.gold_gain","commandId":"gold-gain"}
+  ]
+ }
+}

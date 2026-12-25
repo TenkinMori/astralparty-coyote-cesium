@@ -1,0 +1,6 @@
+bin/
+obj/
+rules.txt
+*.log
+*.user
+.vs/

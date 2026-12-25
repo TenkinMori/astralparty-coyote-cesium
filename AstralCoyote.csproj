@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>netstandard2.0</TargetFramework><LangVersion>latest</LangVersion><Version>0.5.1</Version></PropertyGroup>
+<ItemGroup>
+<Reference Include="CesiumLoader.SDK"><HintPath>$(SDKDir)\CesiumLoader.SDK.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="UnityEngine.CoreModule"><HintPath>$(GameRefs)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="AstralParty.Runtime"><HintPath>$(GameRefs)\AstralParty.Runtime.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="UniTask"><HintPath>$(GameRefs)\UniTask.dll</HintPath><Private>false</Private></Reference>
+<Reference Include="Google.Protobuf.Runtime"><HintPath>$(GameRefs)\Google.Protobuf.Runtime.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup></Project>
