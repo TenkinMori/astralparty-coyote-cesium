@@ -8,16 +8,16 @@ using CesiumLoader.SDK;
 using CesiumLoader.SDK.Mods;
 using CesiumLoader.SDK.Manifests;
 using CesiumLoader.SDK.Inputs;
-[assembly:ModManifest("吉星派对/成人用品","0.5.1","TenkinMori","仅限成年人。游戏内显示双通道波幅，F7 配置规则，F10 停用。",Permissions=ModPermission.ReadGameState|ModPermission.Input|ModPermission.UI|ModPermission.Network|ModPermission.FileSystem|ModPermission.FileWrite,SdkVersion="4.5.1",Platforms=ModPlatform.Windows)]
+[assembly:ModManifest("吉星派对/成人用品","0.9.2","TenkinMori","仅限成年人。F7 本地规则与蓝牙直连，F10 停用。",Permissions=ModPermission.ReadGameState|ModPermission.Input|ModPermission.UI|ModPermission.Network|ModPermission.FileSystem|ModPermission.FileWrite,SdkVersion="4.5.1",Platforms=ModPlatform.Windows)]
 namespace AstralCoyote {
  public static class ModEntry {public static void Main()=>ModBase.Run(new Link(),10000,"AstralCoyote");}
  public sealed class Link:ModBase {
   public override string Name=>"吉星派对/成人用品";
-  public override string Version=>"0.5.1";
+  public override string Version=>"0.9.2";
   public override string Author=>"TenkinMori";
-  public override string Description=>"F7 本地规则面板，F10 停用。默认不连接设备。";
+  public override string Description=>"F7 本地规则与蓝牙直连，F10 停用。默认不连接设备。";
   Bridge web; Meter meter; readonly Overlay hud=new Overlay(); bool paused,started; float retry; float next; BattlePlayerData self; RoomInfo room;
-  public override void OnLoad(){Log.Info("F7 opens local simulator; F10 stops bridge");}
+  public override void OnLoad(){Log.Info("F7 opens local rules / Bluetooth panel; F10 stops bridge");}
   public override void OnUnload(){Stop();hud.Hide();}
   void Stop(){paused=true;meter?.Reset();web?.Dispose();web=null;room=null;self=null;}
   void Open(bool browser){

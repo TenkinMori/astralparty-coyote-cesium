@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AstralPartyEvents</AssemblyName>
+    <Version>0.9.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DGLabGameController" HintPath="$(ControllerDir)\DGLabGameController.dll" Private="false" />
+  </ItemGroup>
+</Project>

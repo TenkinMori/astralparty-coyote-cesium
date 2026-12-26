@@ -13,6 +13,36 @@ internal sealed partial class Bridge:IDisposable {
  string client;string host;volatile bool closed;
  int hp,gold,level,seq,session,last,stamp,kind,amount;bool active;
  readonly Meter meter;
+ static readonly IPEndPoint Receiver = new IPEndPoint(IPAddress.Loopback, 43871);
+ Socket relay;
+ int heartbeat;
+ void SetRelay(bool enabled)
+ {
+  lock(gate)
+  {
+   if (!enabled || closed)
+   {
+    relay?.Dispose();
+    relay = null;
+    return;
+   }
+   if (relay == null)
+    relay = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { Blocking = false };
+   heartbeat = Now;
+  }
+ }
+
+ void Forward(int eventKind, int delta)
+ {
+  if (relay == null || unchecked((uint)(Now - heartbeat)) > 2300 || delta <= 0) return;
+  try
+  {
+   byte[] payload = Encoding.ASCII.GetBytes("AstralParty/1|" + eventKind + "|" + delta);
+   relay.SendTo(payload, Receiver);
+  }
+  catch (SocketException) { SetRelay(false); }
+ }
+
  public Bridge(string folder,Meter display=null){dir=folder;meter=display??new Meter(folder);}
  static int Now=>Environment.TickCount;
  public void Idle(){lock(gate){if(active){session++;meter.Reset();}active=false;last=Now;kind=0;}}
@@ -29,6 +59,12 @@ internal sealed partial class Bridge:IDisposable {
     else if(g<gold){k=5;n=gold-g;}
     else if(h>hp){k=6;n=h-hp;}
     else if(g>gold){k=7;n=g-gold;}
+    if(k>0)Forward(k,n);
+    // The preview and GameHub retain their original priority. The local monitor also receives simultaneous changes.
+    if(l>level && k!=4)Forward(4,l-level);
+    if(g<gold && k!=5)Forward(5,gold-g);
+    if(h>hp && hp>0 && k!=6)Forward(6,h-hp);
+    if(g>gold && k!=7)Forward(7,g-gold);
     if(k>0){kind=k;amount=n;seq++;stamp=now;occurred=DateTime.UtcNow;meter.Event(k,n);}
    }
    active=true;last=now;hp=h;gold=g;level=l;
@@ -48,13 +84,16 @@ internal sealed partial class Bridge:IDisposable {
   catch(Exception){}finally{Dispose();}
  }
  internal static bool Valid(string s){
-  var a=s.Split(',');if(a.Length!=24&&a.Length!=42)return false;
-  int width=a.Length==24?4:6;
-  for(int i=0;i<a.Length;i++){
-   if(!int.TryParse(a[i],out int x)||x<0||x.ToString()!=a[i])return false;
-   int j=i%width;
-   if(j==0?x>2:j==1?x<1||x>9999:j==2?x<1||x>10:j==3?x<5||x>120:j==4?x>9999||(x!=0&&x<int.Parse(a[i-3])):!Meter.Duration(x))return false;
-  }return true;
+  var a=s.Split(',');
+  if(a.Length!=51)return false;
+  var v=new int[51];
+  for(int i=0;i<v.Length;i++)if(!int.TryParse(a[i],out v[i])||v[i].ToString()!=a[i])return false;
+  if(v[0]<0||v[0]>600000||v[1]<1||v[1]>200)return false;
+  for(int i=0;i<7;i++){
+   int p=2+i*7,ch=v[p],min=v[p+1],strength=v[p+2],per=v[p+3],ms=v[p+4],cd=v[p+5],max=v[p+6];
+   if(ch<0||ch>2||min<1||min>9999||strength<0||strength>200||per<0||per>200||ms<1||ms>30000||cd<0||cd>600000||max<0||max>9999||(max!=0&&max<min))return false;
+  }
+  return true;
  }
  void Handle(Socket c){
   c.ReceiveTimeout=500;c.SendTimeout=500;
@@ -84,13 +123,26 @@ internal sealed partial class Bridge:IDisposable {
 
    string path=Path.Combine(dir,"rules.txt");
    if(p[0]=="GET"&&route==""){
-    client=Guid.NewGuid().ToString("N");
+    SetRelay(false);client=Guid.NewGuid().ToString("N");
     string saved=File.Exists(path)?File.ReadAllText(path).Trim():"";
     Reply(c,"200 OK",Encoding.UTF8.GetBytes(File.ReadAllText(Path.Combine(dir,"panel.html")).Replace("__SAVED__",Valid(saved)?saved:"").Replace("__CLIENT__",client)));return;
    }
    if(p[0]=="POST"&&client!=null&&header==client&&origin=="http://"+host&&!closed){
+    if(route=="relay/on" || route=="relay/off"){
+     SetRelay(route=="relay/on");
+     Reply(c,"200 OK",new byte[0]);return;
+    }
     if(route.StartsWith("hub/",StringComparison.Ordinal)){Reply(c,"200 OK",Encoding.UTF8.GetBytes(Gateway(route)),true);return;}
-    if(route=="state"||route=="state/1"||route=="state/2"){meter.Browser(route=="state/1",route=="state/2");Reply(c,"200 OK",Encoding.ASCII.GetBytes(Status()));return;}
+    if(route=="state"||route=="state/1"||route=="state/2"){
+     meter.Browser(route=="state/1",route=="state/2");
+     string state;
+     lock(gate){
+      if(relay!=null && unchecked((uint)(Now-heartbeat))>2300)SetRelay(false);
+      heartbeat=Now;
+      state=Status()+","+(relay!=null?"1":"0");
+     }
+     Reply(c,"200 OK",Encoding.ASCII.GetBytes(state));return;
+    }
     if(route.StartsWith("meter/",StringComparison.Ordinal)){
      var a=route.Split('/');
      int duration=100;
@@ -113,6 +165,6 @@ internal sealed partial class Bridge:IDisposable {
  static void Send(Socket c,byte[] b){
   for(int i=0;i<b.Length;){int count=c.Send(b,i,b.Length-i,SocketFlags.None);if(count<=0)throw new SocketException();i+=count;}
  }
- public void Dispose(){closed=true;try{server.Close();}catch{}}
+ public void Dispose(){closed=true;SetRelay(false);try{server.Close();}catch{}}
 }
 }

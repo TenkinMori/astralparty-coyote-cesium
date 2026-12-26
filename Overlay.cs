@@ -33,15 +33,15 @@ internal sealed class Overlay {
    }
   }
   panel.SetXY(14,Mathf.Round(root.height*.42f));
-  string title=paused?"波幅  ·  已停止":meter.IsHub?"Hub · 规则预览":meter.IsLive?"波幅  ·  蓝牙发送":"波幅";
+  string title=paused?"强度  ·  已停止":meter.IsHub?"Hub · 规则预览":meter.IsLive?"强度  ·  蓝牙发送":"强度";
   if(mode.text!=title)mode.text=title;
   for(int i=0;i<2;i++){
    int v=meter.Read(i,out int peak);
    if(previous[i]==v&&peaks[i]==peak)continue;
    previous[i]=v;peaks[i]=peak;
-   labels[i].text=(i==0?"A  ":"B  ")+v+"%";
-   bars[i].visible=v>0;if(v>0)bars[i].scaleX=v*.1f;
-   hold[i].text=peak>0?peak+"%":"";marks[i].visible=peak>0;marks[i].x=79+peak*12.5f;
+   labels[i].text=(i==0?"A  ":"B  ")+v;
+   bars[i].visible=v>0;if(v>0)bars[i].scaleX=v/200f;
+   hold[i].text=peak>0?peak.ToString():"";marks[i].visible=peak>0;marks[i].x=79+peak*125f/200f;
   }
  }
 }
